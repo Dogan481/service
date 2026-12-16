@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNKNOWN — Service Management</title>
+<style>
+:root{--bg:#100b0c;--panel:#1b1113;--wine:#762d40;--rose:#c78391;--cream:#f1e8df;--muted:#b8aaa3;--line:#493137;--green:#83b99a;--red:#d58b8b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--cream);font:15px/1.5 Arial,sans-serif}
+header{padding:22px 5%;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{font:24px Georgia,serif;letter-spacing:.2em}.brand small{display:block;text-align:center;color:var(--rose);font:10px Arial;letter-spacing:.35em;margin-top:4px}
+header a{color:var(--cream);text-decoration:none;border:1px solid var(--rose);padding:9px 13px}
+main{width:min(1200px,92%);margin:32px auto}.eyebrow{color:var(--rose);letter-spacing:.18em;text-transform:uppercase;font-size:11px}
+h1,h2{font-family:Georgia,serif;font-weight:500}h1{font-size:clamp(30px,5vw,48px);margin:6px 0 22px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.stat,.panel,.table-card{background:var(--panel);border:1px solid var(--line);padding:17px;border-radius:8px}
+.stat b{display:block;font:30px Georgia;color:var(--rose)}.stat span{color:var(--muted);font-size:12px}
+.layout{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}.panel h2{margin:0 0 14px;font-size:24px}
+.tables{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.table-card{padding:13px;text-align:left;color:var(--cream);cursor:pointer;min-height:112px}
+.table-card strong{display:block;font-size:16px}.table-card small{display:block;color:var(--muted);margin-top:6px}
+.table-card.occupied{border-color:var(--rose);background:#301b22}.table-card.available{border-color:#456b55}
+.status{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--green)}.occupied .status{color:var(--rose)}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
+input,select{width:100%;padding:11px;background:#100b0c;border:1px solid var(--line);color:var(--cream);border-radius:4px}
+button{background:var(--wine);color:white;border:1px solid var(--rose);padding:10px 14px;border-radius:4px;cursor:pointer;margin:8px 5px 0 0}
+button.secondary{background:transparent;color:var(--cream)}button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.muted{color:var(--muted);font-size:12px}
+ul{padding-left:18px;color:var(--muted)}li{margin:5px 0}.staff{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0}
+#notice{min-height:20px;color:var(--green);font-size:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.tables{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:480px){.tables{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="brand">UNKNOWN<small>MELT THE ORDINARY</small></div><span style="color:var(--muted);font-size:12px">SERVICE MANAGEMENT SYSTEM</span></header>
+<main>
+<div class="eyebrow">GMS 1007 · Service area dashboard</div>
+<h1>Restaurant service management</h1>
+<p class="muted">A local demo for table status, order entry, staff allocation and service statistics. Changes are saved in this browser.</p>
+<section class="stats">
+<div class="stat"><b id="occupiedCount">0</b><span>Occupied tables</span></div>
+<div class="stat"><b id="freeCount">24</b><span>Available tables</span></div>
+<div class="stat"><b id="turnover">0</b><span>Completed table turns</span></div>
+<div class="stat"><b id="guestCount">0</b><span>Guests currently seated</span></div>
+</section>
+<div class="layout">
+<section class="panel"><h2>Service floor · 24 tables</h2><p class="muted">Select a table to add an order or complete its service.</p><div class="tables" id="tables"></div></section>
+<section class="panel">
+<h2>Table service</h2><div id="selectedLabel" class="muted">Select a table from the floor plan.</div>
+<div class="row"><div><label for="guestName">Guest / reservation name</label><input id="guestName" placeholder="Guest name"></div><div><label for="guestNumber">Number of guests</label><input id="guestNumber" type="number" min="1" max="8" value="2"></div></div>
+<label for="staffSelect">Assigned service employee</label><select id="staffSelect"></select>
+<label for="menuSelect">Menu item</label><select id="menuSelect">
+<option value="First Impression|390">First Impression — ₺390</option>
+<option value="Liquid Garden|790">Liquid Garden — ₺790</option>
+<option value="Melted Memory|340">Melted Memory — ₺340</option>
+<option value="Velvet Mirage|260">Velvet Mirage — ₺260</option>
+</select>
+<button id="addOrder">Add order</button><button id="seatTable" class="secondary">Seat guests</button><button id="completeTable" class="secondary">Complete table</button>
+<h3>Current order</h3><ul id="orderList"><li class="muted">No table selected.</li></ul><p id="orderTotal" class="muted">Total: ₺0</p><div id="notice" aria-live="polite"></div>
+</section>
+</div>
+<section class="panel" style="margin-top:18px"><h2>Service team · 18 employees</h2><div id="staffList"></div><p class="muted">Staff structure: 6 kitchen, 8 service, 2 hosts/reservations, 1 manager and 1 cleaning/support employee.</p></section>
+<p class="muted">Project assumptions: 320 m² · 96 guest capacity · estimated 180 guests/day · 12:00–00:00. Demo data is stored locally in this browser; it is not a shared live database.</p>
+</main>
+<script>
+const staff=[
+{name:"Aylin Kaya",role:"Service"}, {name:"Deniz Arslan",role:"Service"},
+{name:"Ece Yılmaz",role:"Service"}, {name:"Mert Demir",role:"Service"},
+{name:"Selin Aksoy",role:"Service"}, {name:"Can Yıldız",role:"Service"},
+{name:"Ada Şahin",role:"Service"}, {name:"Emir Çelik",role:"Service"},
+{name:"Chef Aras Demir",role:"Kitchen"}, {name:"Kitchen team 2",role:"Kitchen"},
+{name:"Kitchen team 3",role:"Kitchen"}, {name:"Kitchen team 4",role:"Kitchen"},
+{name:"Kitchen team 5",role:"Kitchen"}, {name:"Kitchen team 6",role:"Kitchen"},
+{name:"Host 1",role:"Host"}, {name:"Host 2",role:"Host"},
+{name:"Restaurant manager",role:"Manager"}, {name:"Support team",role:"Support"}
+];
+const empty=()=>Array.from({length:24},(_,i)=>({id:i+1,status:"available",guests:0,name:"",employee:"",orders:[],turns:0}));
+let data;try{data=JSON.parse(localStorage.getItem("unknownServiceData"))||{tables:empty(),completed:0}}catch(e){data={tables:empty(),completed:0}}
+if(!Array.isArray(data.tables)||data.tables.length!==24)data={tables:empty(),completed:0};
+let selected=null;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("unknownServiceData",JSON.stringify(data));render()}
+function money(n){return "₺"+n.toLocaleString("tr-TR")}
+function render(){
+ const occupied=data.tables.filter(t=>t.status==="occupied");
+ $("occupiedCount").textContent=occupied.length;$("freeCount").textContent=24-occupied.length;
+ $("turnover").textContent=data.completed;$("guestCount").textContent=occupied.reduce((s,t)=>s+t.guests,0);
+ $("tables").innerHTML=data.tables.map(t=>`<button class="table-card ${t.status}" data-id="${t.id}"><strong>Table ${String(t.id).padStart(2,"0")}</strong><span class="status">${t.status}</span><small>${t.status==="occupied"?t.guests+" guests · "+t.orders.length+" items":"Available"}</small></button>`).join("");
+ document.querySelectorAll(".table-card").forEach(b=>b.addEventListener("click",()=>selectTable(+b.dataset.id)));
+ $("staffList").innerHTML=staff.map(s=>`<div class="staff"><span>${s.name}</span><span class="muted">${s.role}</span></div>`).join("");
+ if(selected){const t=data.tables[selected-1];$("selectedLabel").textContent=`Table ${selected} · ${t.status}`;$("orderList").innerHTML=t.orders.length?t.orders.map(o=>`<li>${o.name} — ${money(o.price)}</li>`).join(""):'<li class="muted">No items ordered.</li>';$("orderTotal").textContent="Total: "+money(t.orders.reduce((s,o)=>s+o.price,0));$("guestName").value=t.name;$("guestNumber").value=t.guests||2;$("staffSelect").value=t.employee||staff.find(s=>s.role==="Service").name}
+}
+function selectTable(id){selected=id;render();$("notice").textContent="Table "+id+" selected."}
+$("staffSelect").innerHTML=staff.filter(s=>s.role==="Service").map(s=>`<option>${s.name}</option>`).join("");
+$("addOrder").onclick=()=>{if(!selected){$("notice").textContent="Select a table first.";return}const t=data.tables[selected-1];if(t.status!=="occupied"){ $("notice").textContent="Seat guests before adding an order.";return}const [name,price]=$("menuSelect").value.split("|");t.orders.push({name,price:+price});save();$("notice").textContent="Order added to table "+selected+"."};
+$("seatTable").onclick=()=>{if(!selected){$("notice").textContent="Select a table first.";return}const t=data.tables[selected-1];if(t.status==="occupied"){$("notice").textContent="This table is already occupied.";return}t.status="occupied";t.guests=Math.max(1,Math.min(8,+$("guestNumber").value||2));t.name=$("guestName").value.trim()||"Walk-in guest";t.employee=$("staffSelect").value;t.orders=[];save();$("notice").textContent="Guests seated at table "+selected+"."};
+$("completeTable").onclick=()=>{if(!selected){$("notice").textContent="Select a table first.";return}const t=data.tables[selected-1];if(t.status!=="occupied"){$("notice").textContent="This table is not occupied.";return}t.status="available";t.guests=0;t.name="";t.employee="";t.orders=[];t.turns++;data.completed++;save();$("notice").textContent="Table "+selected+" service completed."};
+render();
+</script></body></html>
